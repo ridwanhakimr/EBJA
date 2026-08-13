@@ -1,231 +1,337 @@
-# EBJA Frontend
+# EBJA - Evidence-Based Journal Assessor
 
-Evidence-Based Journal Assessor - Aplikasi web untuk evaluasi proyek jurnal menggunakan metode SAW (Simple Additive Weighting) dengan validasi bukti teknis.
+Aplikasi web untuk evaluasi proyek jurnal akademik menggunakan metode SAW (Simple Additive Weighting) dengan validasi bukti teknis berbasis distributed evaluation system.
 
-## Teknologi yang Digunakan
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![React](https://img.shields.io/badge/React-19.2-blue)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-green)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3-06B6D4)
 
-- **React 18** - UI library
-- **Vite** - Build tool & dev server
-- **Supabase** - Backend (PostgreSQL + Auth + Realtime)
-- **TailwindCSS** - Utility-first CSS framework
-- **Phosphor Icons** - Icon library
+## 📖 Tentang Proyek
 
-## Prasyarat
+EBJA adalah sistem penilaian jurnal mahasiswa yang dirancang untuk menghilangkan bias subjektivitas dalam pemilihan objek penelitian. Sistem ini menggunakan metode SAW (Simple Additive Weighting) dengan filter ganda untuk memastikan objektifitas penilaian.
+
+### Fitur Utama
+
+- **Role-Based Access Control**: Pemisahan akses admin dan evaluator
+- **Two-Stage Evaluation**: Ceklis bukti teknis + penilaian SAW
+- **Immutable Evaluations**: Penilaian tidak dapat diubah setelah submit
+- **Real-time Leaderboard**: Update otomatis saat ada penilaian baru
+- **Multi-Evaluator System**: Agregasi penilaian dari multiple evaluator
+- **Evidence-Based Validation**: Hard-fail barrier untuk proyek tanpa bukti teknis
+
+## 🛠️ Tech Stack
+
+| Teknologi | Versi | Fungsi |
+|-----------|-------|--------|
+| **React** | 19.2 | UI Framework |
+| **Vite** | 8.2 | Build Tool & Dev Server |
+| **Supabase** | 2.112 | Backend (PostgreSQL + Auth + Realtime) |
+| **TailwindCSS** | 4.3 | CSS Framework |
+| **Phosphor Icons** | 2.1 | Icon Library |
+| **oxlint** | 1.75 | Fast Linter |
+
+## 🚀 Quick Start
+
+### Prasyarat
 
 - Node.js 18+ dan npm
-- Akun Supabase (gratis)
-- Database sudah di-setup (lihat `/database/README.md`)
+- Akun Supabase (gratis di [supabase.com](https://supabase.com))
+- Git (untuk clone repository)
 
-## Setup Lokal
+### 1. Clone Repository
 
-### 1. Install Dependencies
+```bash
+git clone https://github.com/ridwanhakimr/EBJA.git
+cd EBJA
+```
+
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Konfigurasi Environment Variables
+### 3. Setup Database
 
-Buat file `.env` di root folder `ebja-frontend`:
+Jalankan SQL scripts di folder `/database` secara berurutan:
+
+```bash
+# Di Supabase SQL Editor, jalankan file-file ini:
+1. database/01_create_tables.sql
+2. database/02_add_constraints.sql
+3. database/03_create_views.sql
+4. database/04_rls_policies.sql
+5. database/05_seed_data.sql (optional)
+6. database/06_auth_setup.sql
+```
+
+Lihat dokumentasi lengkap di [`database/README.md`](./database/README.md)
+
+### 4. Konfigurasi Environment
+
+Buat file `.env` dari template:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` dan isi dengan credentials Supabase Anda:
+Edit `.env` dengan credentials Supabase Anda:
 
 ```env
-VITE_SUPABASE_URL=https://xxxxxxxxxxxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key-here
 ```
 
 **Cara mendapatkan credentials:**
 
 1. Buka [Supabase Dashboard](https://app.supabase.com)
-2. Pilih project Anda
-3. Klik **Settings** → **API**
-4. Copy **Project URL** dan **anon public key**
+2. Pilih project → Settings → API
+3. Copy **Project URL** dan **anon public key**
 
-### 3. Setup Supabase Storage (untuk Admin Upload PDF)
+### 5. Setup Storage (Optional)
 
-**PENTING:** Jika admin ingin upload PDF langsung (bukan pakai URL eksternal), bucket storage harus dibuat dulu.
+Jika ingin fitur upload PDF, buat bucket storage:
 
-Lihat panduan lengkap di **`SUPABASE_STORAGE_SETUP.md`** untuk:
-- Cara membuat bucket `project-pdfs`
-- Setup policies (public read + authenticated upload)
-- Troubleshooting upload errors
+```bash
+# Di Supabase Dashboard → Storage
+1. Create bucket: "project-pdfs"
+2. Set sebagai Public
+3. Jalankan SQL policies (lihat SUPABASE_STORAGE_SETUP.md)
+```
 
-**Alternative tanpa Storage:** Admin bisa langsung input URL eksternal (Google Drive, Dropbox, dll) tanpa upload file.
+**Alternative:** Gunakan URL eksternal (Google Drive, Dropbox) tanpa setup storage.
 
-### 4. Jalankan Development Server
+### 6. Jalankan Development Server
 
 ```bash
 npm run dev
 ```
 
-Aplikasi akan berjalan di `http://localhost:5173`
+Aplikasi berjalan di **http://localhost:5173**
 
-## Test Accounts
-
-Setelah database di-setup dengan seed data, gunakan akun berikut untuk testing:
-
-### Admin
-- Email: `admin@himatif.edu`
-- Password: (sesuai yang Anda set di Supabase Auth)
-- Hak Akses: Tambah proyek, lihat leaderboard, **tidak bisa** evaluasi
-
-### Evaluator
-- Email: `evaluator1@himatif.edu`, `evaluator2@himatif.edu`, `evaluator3@himatif.edu`
-- Password: (sesuai yang Anda set di Supabase Auth)
-- Hak Akses: Evaluasi proyek, lihat leaderboard, **tidak bisa** tambah proyek
-
-## Struktur Folder
+## 📁 Struktur Proyek
 
 ```
 ebja-frontend/
+├── database/               # SQL schemas dan migrations
+│   ├── README.md          # Panduan setup database
+│   ├── 01_create_tables.sql
+│   ├── 02_add_constraints.sql
+│   ├── 03_create_views.sql
+│   ├── 04_rls_policies.sql
+│   ├── 05_seed_data.sql
+│   └── 06_auth_setup.sql
 ├── src/
-│   ├── components/          # Komponen React
-│   │   ├── AdminPanel.jsx   # Form tambah proyek (admin only)
-│   │   ├── Header.jsx       # Header dengan user info & logout
-│   │   ├── Leaderboard.jsx  # Ranking proyek berdasarkan SAW
-│   │   ├── LoginScreen.jsx  # Halaman login
-│   │   ├── ProjectList.jsx  # Daftar proyek (evaluator only)
-│   │   ├── ReviewForm.jsx   # Form evaluasi 2-tahap
-│   │   └── Toast.jsx        # Notifikasi toast
+│   ├── components/        # React components
+│   │   ├── AdminPanel.jsx      # CRUD proyek (admin)
+│   │   ├── ProjectList.jsx     # List proyek (evaluator)
+│   │   ├── ReviewForm.jsx      # Form penilaian SAW
+│   │   ├── Leaderboard.jsx     # Ranking real-time
+│   │   ├── LoginScreen.jsx     # Autentikasi
+│   │   ├── Header.jsx          # Navigation bar
+│   │   └── Toast.jsx           # Notifikasi
 │   ├── contexts/
-│   │   └── ToastContext.jsx # Context untuk toast notifications
+│   │   └── ToastContext.jsx    # Toast state management
 │   ├── hooks/
-│   │   ├── useAuth.js       # Hook untuk autentikasi
-│   │   ├── useLeaderboard.js # Hook untuk data leaderboard
-│   │   └── useProjects.js   # Hook untuk data proyek
+│   │   ├── useAuth.js          # Authentication hook
+│   │   ├── useProjects.js      # Projects data hook
+│   │   └── useLeaderboard.js   # Leaderboard hook
 │   ├── lib/
-│   │   └── supabase.js      # Supabase client config
+│   │   └── supabase.js         # Supabase client config
 │   ├── utils/
-│   │   └── helpers.js       # Helper functions (SAW, validasi, dll)
-│   ├── App.jsx              # Main app component
-│   ├── main.jsx             # Entry point
-│   └── index.css            # Global styles + Tailwind
-├── .env.example             # Template environment variables
-├── tailwind.config.js       # Tailwind configuration
-└── package.json             # Dependencies
+│   │   └── helpers.js          # SAW calculation & utilities
+│   ├── App.jsx                 # Main app component
+│   └── main.jsx                # Entry point
+├── public/                # Static assets
+├── .env.example           # Environment template
+├── AGENTS.md              # Developer context
+├── SUPABASE_STORAGE_SETUP.md  # Storage setup guide
+└── README.md              # This file
 ```
 
-## Fitur Utama
+## 🎯 Fitur & Arsitektur
 
 ### 1. Role-Based Access Control
-- **Admin**: Dapat menambah proyek, tidak bisa evaluasi
-- **Evaluator**: Dapat mengevaluasi proyek, tidak bisa menambah proyek
 
-### 2. Two-Stage Evaluation Filter
-- **Tahap 1**: Checklist Bukti Teknis (3 item wajib)
-  - Data riil tersedia
-  - Arsitektur logis
-  - Dapat dieksekusi
-- **Tahap 2**: Penilaian SAW (5 kriteria, skala 1-5)
+**Admin:**
+- Tambah/edit/hapus proyek
+- Lihat leaderboard
+- **Tidak bisa** menilai proyek (mencegah manipulasi)
+
+**Evaluator:**
+- Menilai proyek
+- Lihat leaderboard
+- **Tidak bisa** menambah proyek
+
+### 2. Two-Stage Evaluation (Hard-Fail Barrier)
+
+**Tahap 1: Checklist Bukti Teknis**
+- Dataset riil tersedia (bukan AI-generated)
+- Arsitektur sistem logis
+- Aplikasi dapat dieksekusi
+
+**Tahap 2: Penilaian SAW**
+- 5 kriteria dengan bobot berbeda:
   - Relevansi (30%)
   - Kualitas (25%)
   - Inovasi (20%)
   - Kelengkapan Data (15%)
   - Kemudahan Analisis (10%)
 
-### 3. Immutable Evaluations
-- Sekali submit, tidak bisa diubah
-- Enforced di database level (unique constraint + RLS)
+**Catatan:** Proyek yang gagal checklist disimpan tapi **tidak masuk perhitungan rata-rata** di leaderboard.
+
+### 3. SAW Calculation
+
+```javascript
+Total Score = Σ (score[i] × weight[i])
+```
+
+Skor dinormalisasi ke skala 1-5, hasil akhir berupa kategori:
+- 4.00-5.00: Sangat Direkomendasikan
+- 3.50-3.99: Direkomendasikan
+- 3.00-3.49: Cukup
+- <3.00: Kurang Direkomendasikan
 
 ### 4. Real-time Updates
-- Leaderboard update otomatis saat ada evaluasi baru
-- Proyek baru langsung muncul di list evaluator
-- Menggunakan Supabase Realtime subscriptions
 
-### 5. Hard-Fail Barrier
-- Evaluasi dengan checklist gagal disimpan tapi **tidak masuk perhitungan rata-rata**
-- Ditampilkan sebagai "High Risk" di leaderboard
+Menggunakan Supabase Realtime untuk:
+- Update leaderboard otomatis saat evaluasi baru
+- Sinkronisasi data antar user
+- Notifikasi perubahan data
 
-## Build untuk Production
+### 5. Database Schema
+
+**Tabel Utama:**
+- `users` - User profiles dengan role
+- `projects` - Proyek yang dinilai
+- `evaluations` - Hasil penilaian (immutable)
+- `criteria_weights` - Bobot kriteria SAW
+
+**View:**
+- `project_rankings` - Agregasi skor dengan ranking
+
+Lihat diagram lengkap di [`database/README.md`](./database/README.md)
+
+## 🧪 Testing
+
+### Test Accounts
+
+Setelah run seed data (`05_seed_data.sql`):
+
+**Admin:**
+```
+Email: admin@himatif.edu
+Password: (set di Supabase Auth)
+```
+
+**Evaluator:**
+```
+Email: evaluator1@himatif.edu, evaluator2@himatif.edu
+Password: (set di Supabase Auth)
+```
+
+### Testing Checklist
+
+- [ ] Admin dapat tambah proyek
+- [ ] Admin tidak bisa submit evaluasi
+- [ ] Evaluator dapat submit evaluasi
+- [ ] Evaluator tidak bisa edit proyek
+- [ ] Evaluasi tidak bisa diubah setelah submit
+- [ ] Leaderboard update real-time
+- [ ] Upload PDF berfungsi (jika storage di-setup)
+
+## 🏗️ Build Production
 
 ```bash
 npm run build
 ```
 
-Output ada di folder `dist/`. Deploy ke hosting static (Vercel, Netlify, dll) atau jalankan lokal dengan:
+Output di folder `dist/`. Deploy ke:
+- Vercel
+- Netlify
+- GitHub Pages
+- Atau hosting static lainnya
+
+Preview build:
 
 ```bash
 npm run preview
 ```
 
-## Troubleshooting
+## 🐛 Troubleshooting
 
 ### Error: "Missing Supabase environment variables"
 
-Pastikan file `.env` sudah dibuat dan berisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+**Solusi:** Pastikan file `.env` ada dan berisi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
 
 ### Error: "Auth user tidak punya profile"
 
-User sudah signup di Supabase Auth tapi belum ada di tabel `users`. Solusi:
+**Penyebab:** User ada di `auth.users` tapi tidak ada di tabel `users`.
 
-1. Pastikan trigger `on_auth_user_created` sudah dijalankan (lihat `database/06_auth_setup.sql`)
-2. Atau link manual dengan:
+**Solusi:**
+1. Pastikan trigger `on_auth_user_created` sudah dijalankan
+2. Atau link manual via SQL:
    ```sql
-   SELECT link_test_user_to_auth('email@user.com', 'AUTH_UID_DARI_DASHBOARD');
+   SELECT link_test_user_to_auth('email@example.com', 'auth_uid_here');
    ```
 
-### Error: Upload PDF Gagal - "Bucket not found"
+### Error: "Bucket not found" saat upload PDF
 
-Bucket `project-pdfs` belum dibuat di Supabase Storage. Solusi:
+**Penyebab:** Bucket `project-pdfs` belum dibuat.
 
-1. Baca panduan di `SUPABASE_STORAGE_SETUP.md`
-2. Buat bucket dengan nama persis `project-pdfs` (huruf kecil)
-3. Set bucket ke Public
-4. Tambahkan storage policies
+**Solusi:**
+1. Buat bucket di Supabase Dashboard → Storage
+2. Nama bucket harus persis: `project-pdfs`
+3. Set sebagai Public
+4. Tambahkan storage policies (lihat `SUPABASE_STORAGE_SETUP.md`)
 
-**Alternative:** Gunakan URL eksternal (Google Drive, dll) tanpa upload file.
-
-### Error: Upload PDF Gagal - "Access denied"
-
-Storage policies belum diset. Solusi:
-
-1. Buka Supabase Dashboard → Storage → `project-pdfs` → Policies
-2. Tambahkan policy untuk SELECT (public) dan INSERT (authenticated)
-3. Lihat contoh SQL di `SUPABASE_STORAGE_SETUP.md`
+**Alternative:** Gunakan URL eksternal (Google Drive, dll).
 
 ### Leaderboard tidak update real-time
 
-1. Pastikan Supabase Realtime enabled di dashboard (Database → Replication)
-2. Check browser console untuk error subscription
-3. Verifikasi RLS policies allow SELECT untuk authenticated users
+**Solusi:**
+1. Enable Realtime di Supabase Dashboard → Database → Replication
+2. Pilih tabel `evaluations` untuk replication
+3. Cek browser console untuk error subscription
 
-### Admin bisa evaluasi / Evaluator bisa tambah proyek
+### Admin/Evaluator tidak bisa akses fitur
 
-RLS policies belum di-setup dengan benar. Re-run `database/04_rls_policies.sql`.
+**Penyebab:** RLS policies belum dijalankan.
 
-### Admin Panel tidak muncul / CRUD tidak terlihat
+**Solusi:** Re-run `database/04_rls_policies.sql` di SQL Editor.
 
-1. Pastikan login dengan akun yang punya `role = 'admin'` di tabel `users`
-2. Cek browser console untuk error
-3. Verifikasi RLS policies untuk tabel `projects` sudah allow admin INSERT/UPDATE/DELETE
+## 📚 Dokumentasi Lengkap
 
-## Development Tips
+- **Database Setup:** [`database/README.md`](./database/README.md)
+- **Storage Setup:** [`SUPABASE_STORAGE_SETUP.md`](./SUPABASE_STORAGE_SETUP.md)
+- **Developer Guide:** [`AGENTS.md`](./AGENTS.md)
 
-### Hot Reload
-Vite secara otomatis reload saat ada perubahan file. Tidak perlu restart server.
+## 🤝 Kontribusi
 
-### Debug Supabase Queries
-Buka Network tab di browser DevTools, filter "supabase.co" untuk lihat semua API calls.
+Proyek ini dikembangkan untuk HIMATIF. Untuk kontribusi:
 
-### Test RLS Policies
-Login sebagai admin dan evaluator dengan browser berbeda (atau incognito) untuk test access control.
+1. Fork repository
+2. Buat branch baru (`git checkout -b feature/AmazingFeature`)
+3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push ke branch (`git push origin feature/AmazingFeature`)
+5. Buat Pull Request
 
-## Referensi
-
-- **PRD**: `../PRD_APP.md` - Spesifikasi lengkap fitur
-- **Database Schema**: `../database/README.md` - Setup database
-- **Implementation Plan**: `../IMPLEMENTATION_PLAN.md` - Roadmap implementasi
-- **AGENTS Context**: `../AGENTS.md` - Konteks untuk AI development
-
-## Kontribusi
-
-Untuk development lebih lanjut, lihat `IMPLEMENTATION_PLAN.md` untuk fase-fase yang belum selesai.
-
-## Lisensi
+## 📝 License
 
 Proyek internal HIMATIF untuk evaluasi jurnal mahasiswa.
+
+## 👥 Tim Pengembang
+
+- **Developer:** [Ridwan Hakim R](https://github.com/ridwanhakimr)
+- **Organization:** HIMATIF (Himpunan Mahasiswa Teknik Informatika)
+
+## 📧 Kontak
+
+Untuk pertanyaan atau dukungan, hubungi:
+- GitHub Issues: [EBJA Issues](https://github.com/ridwanhakimr/EBJA/issues)
+- Email: (contact email)
+
+---
+
+**Dibuat dengan ❤️ oleh HIMATIF**
